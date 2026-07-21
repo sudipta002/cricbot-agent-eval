@@ -1,0 +1,100 @@
+Project Overview
+The goal of this project is to build a narrow, domain-specific AI agent (similar to "Cric-it" mentioned in the video [00:35]) backed by a database, along with a rigorous evaluation harness to measure and improve its accuracy, trajectory, reliability, and cost. While the original video used a local model, this project will integrate NVIDIA NGC LLM inference to power the core reasoning and tool-calling capabilities.
+
+1. PI Objectives
+Business Objective: Deliver a highly accurate, domain-specific AI agent capable of answering data-driven queries by intelligently routing to deterministic tools rather than guessing.
+
+Technical Objective: Implement a decoupled, code-based Evaluation Harness that evaluates the agent across six key metrics: Correctness, Trajectory, Cost, Reliability, Safety, and User Experience [04:13].
+
+Architectural Objective: Abstract the LLM layer using NVIDIA NGC API to seamlessly handle tool calling and generative responses in Python.
+
+2. Architecture & Tech Stack
+Language: Python 3.10+
+
+LLM Provider: NVIDIA NGC LLM Inference (e.g., Nemotron, Llama 3 via NGC APIs).
+
+Database: MongoDB (to store the structured domain data, like the amateur sports league stats shown in the video [00:26]).
+
+Agent Harness: Custom Python logic for the drive loop, system prompts, tool registry, and fallback mechanisms [01:46].
+
+Evaluation Engine: Custom deterministic grading scripts and LLM-as-a-judge logic for qualitative grading.
+
+3. Epics and Features
+Epic 1: Infrastructure & Data Setup
+Feature 1.1: Setup MongoDB instance and populate it with domain data (e.g., sports stats, HR records, or inventory).
+
+Feature 1.2: Establish the NVIDIA NGC API connection pipeline in Python to ensure prompt completion and JSON schema enforcement.
+
+Epic 2: Agent Core & Tool Registry
+Feature 2.1: Build the Python Drive Loop. The loop will pass the user query to the NVIDIA model, receive tool call intents, execute Python functions, and return the output to the LLM [23:29].
+
+Feature 2.2: Implement Deterministic Read-Only Tools (e.g., get_top_scorer(), get_team_standings()) [17:28].
+
+Feature 2.3: Implement a generic "Fallback" tool for aggregations when a specific tool doesn't exist [17:57].
+
+Feature 2.4: Enforce structured JSON output blocks from the agent to separate conversational pros from the machine-readable answer for easier grading [14:31].
+
+Epic 3: The Evaluation Harness
+Feature 3.1: Create a "Golden Dataset" (e.g., 25 distinct questions covering happy path, ambiguous, adversarial, and edge cases) [05:27].
+
+Feature 3.2: Build deterministic grading scripts to check answers against dynamically generated "gold answers" from the database rather than hardcoded keys [14:51].
+
+Feature 3.3: Implement logging/tracing to track "Trajectory" (did it pick the right tool? [07:39]) and "Cost" (token usage and latency).
+
+Feature 3.4: Build an "LLM-as-a-judge" module using NVIDIA NGC to score qualitative traits like persona, clarity, and helpfulness [15:33].
+
+Epic 4: Iterative Refinement
+Feature 4.1: Context Injection mapping: Pass a schema map of the MongoDB to the system prompt so the model understands data relationships when using the fallback tool [29:18].
+
+Feature 4.2: Ambiguity Guards: Add strict instructions to the prompt to force the agent to ask clarifying questions instead of guessing when context is missing [31:53].
+
+4. Sprint Breakdown (10-Week PI)
+Sprint 1: Foundation & Baseline API
+Initialize Python project structure.
+
+Setup MongoDB and insert sample domain data.
+
+Write basic wrapper classes for NVIDIA NGC API.
+
+Draft the primary system prompt and build 2-3 deterministic Python tools that query MongoDB.
+
+Sprint 2: The Agent Loop & Tracing
+Implement the agent loop: Prompt -> NVIDIA NGC -> Tool Call -> Python execution -> Final Answer.
+
+Introduce the "Fallback" aggregation mechanism.
+
+Build basic tracing to record every tool call, token usage, and final JSON block output.
+
+Sprint 3: The Evaluation Machine
+Write the 25-item Evaluation Dataset in Python/JSON.
+
+Implement code to run every dataset item 3 times to measure pass@k and pass^k (Flakiness/Reliability) [11:16].
+
+Build the deterministic eval metrics: Exact match, correct tool called, empty tool result recovery.
+
+Sprint 4: Run, Measure, and Fix
+Run the complete baseline eval dataset.
+
+Identify high-cost fallback thrashing [21:46] and confidently wrong hallucinations [12:52].
+
+Implement the "Schema Map" fix (providing DB schemas in the system prompt) to repair broken fallback queries.
+
+Re-run the Evaluation suite and record the delta in metrics.
+
+Sprint 5: Innovation and Planning (IP Sprint)
+Calibrate the LLM-as-a-judge by hand-labeling a few items and calculating agreement (Kappa score) [16:08].
+
+Final PI system demo.
+
+Document architecture and write backlog for the next PI (e.g., building new dedicated tools identified by the fallback log [21:02]).
+
+5. Risks and Dependencies (ROAM)
+Dependency: The project relies heavily on the response latencies and rate limits of the NVIDIA NGC API endpoint.
+
+Risk (Cost): Rerunning the evaluation dataset multiple times can accumulate token costs rapidly (e.g., running 25 questions 3 times each per iteration [33:32]).
+
+Mitigation: Keep the dataset sharp and relatively small (25-50 well-distributed items) rather than utilizing a massive generic benchmark suite.
+
+Risk (Flakiness): Agent behavior might drift or the model might refuse to adhere to strict JSON output formats.
+
+Mitigation: Rely on NVIDIA NGC's structured output enforcement (if available) or append rigorous few-shot examples to the system prompt.
