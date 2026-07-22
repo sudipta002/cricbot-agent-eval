@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from pymongo import MongoClient
+from mongomock import MongoClient
 from pymongo.database import Database
 
 from src.config import MongoConfig
@@ -44,6 +44,13 @@ def get_database(config: MongoConfig | None = None) -> Database:
     logger.info("MongoDB connection established.")
 
     _database = _client[config.database]
+
+    # Auto-seed the mock database if it's empty
+    if "players" not in _database.list_collection_names() or _database["players"].count_documents({}) == 0:
+        logger.info("Auto-seeding mock database...")
+        from src.database.seeder import seed_database
+        seed_database(_database, drop_existing=False)
+
     return _database
 
 
