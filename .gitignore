@@ -55,3 +55,6 @@ coverage.xml
 
 # Output files
 eval_results_*.json
+
+# OS files
+.DS_Store

@@ -27,6 +27,7 @@ from src.tools.sports_tools import create_all_sports_tools
 from src.tools.fallback import FallbackAggregation
 from src.tracing.tracer import Tracer
 from src.agent.driver import AgentDriver
+from evaluation.dataset import load_dataset
 from evaluation.factory import EvaluatorFactory
 from evaluation.runner import EvalRunner
 from evaluation.report import print_report, export_report
@@ -82,7 +83,8 @@ def main() -> None:
         include_llm_judge=include_llm_judge,
     )
 
-    num_questions = len(runner._dataset) if hasattr(runner, '_dataset') else 25 # Fallback if _dataset is not exposed
+    dataset = load_dataset()
+    num_questions = len(dataset)
     console.print(f"[cyan]Running evaluation: {num_questions} questions × {k} runs = {num_questions * k} total calls[/cyan]")
     console.print("[dim]This may take several minutes depending on API latency…[/dim]")
     console.print()

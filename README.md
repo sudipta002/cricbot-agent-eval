@@ -46,14 +46,16 @@ The project follows several well-established design patterns to maintain separat
 ### Prerequisites
 
 - Python 3.10+
-- MongoDB running locally (default: `localhost:27017`)
 - NVIDIA NGC API key
+
+> **Note:** The project uses `mongomock` (in-memory mock) by default, so a running MongoDB instance is **not required**. The database auto-seeds on first use. To connect to a real MongoDB, install `pymongo` and update `connection.py` to use `pymongo.MongoClient`.
 
 ### Setup
 
 ```bash
 # 1. Clone and enter the project
-cd agent-evaluation
+git clone https://github.com/<your-username>/cricbot-agent-eval.git
+cd cricbot-agent-eval
 
 # 2. Create virtual environment
 python -m venv .venv
